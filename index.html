@@ -318,16 +318,24 @@ function body(){
   if(view==='warm') return pollCard(Q.q3_pay)+qCard(Q.q3_pay2);
   if(view==='r3' && S.phase==='r3a') return links(['packA'])+qCard(Q.q3_0)+pauseCard();
   if(view==='r4' && S.phase==='r4a') return links(['packB','interviews','partB'])+qCard(Q.q4_0)+pauseCard();
-  if(view==='r3') return links(['packA'])+SPEC.qs.filter(q=>q.round==='Round 3'&&q.type!=='poll').map(qCard).join('');
-  if(view==='r4') return links(['packB','interviews','partB'])+SPEC.qs.filter(q=>q.round==='Round 4').map(qCard).join('');
+  if(view==='r3') return links(['packA'],1)+readingSummary(Q.q3_0)+SPEC.qs.filter(q=>q.round==='Round 3'&&q.type!=='poll'&&q.id!=='q3_0').map(qCard).join('');
+  if(view==='r4') return links(['packB','interviews','partB'],1)+readingSummary(Q.q4_0)+SPEC.qs.filter(q=>q.round==='Round 4'&&q.id!=='q4_0').map(qCard).join('');
   if(view==='r5') return planCard('plan')+justCard();
   return '';
 }
-function links(keys){
+/* step 2: the team's own reading, closed, folded away */
+function readingSummary(q){
+  const v=S.answers[q.id], o=(v&&typeof v==='object')?v:{};
+  const rows=[['see','What we see'],['hyp','Our hypothesis'],['evid','Our evidence']].filter(([k])=>o[k]&&String(o[k]).trim());
+  const rv=S.pub&&S.pub.rev&&S.pub.rev[q.id]; const pts=rv&&rv.o?` · ${+rv.o[me.team-1]||0} of ${q.points} points`:'';
+  return `<details class="ra-card" style="background:#F6F7FB;padding-top:12px;padding-bottom:12px"><summary style="cursor:pointer;font-weight:600">📌 Your own reading (question ${esc(q.n)}): closed${pts}. Tap to see it.</summary>
+    ${rows.length?rows.map(([k,l])=>`<div class="ra-help" style="margin:10px 0 0"><b>${l}:</b> ${esc(o[k])}</div>`).join(''):'<div class="ra-help" style="margin:10px 0 0">Your team did not write a reading.</div>'}</details>`;
+}
+function links(keys,step2){
   const L={packA:'Round 3 results pack (Dataset A)',packB:'Round 4 results pack (Dataset B)',interviews:'Interview excerpts',partB:'Case, Part B'};
   const have=keys.filter(k=>S.links&&S.links[k]);
   return `<div class="ra-card"><div class="ra-kick">Materials</div>${have.length?`<div class="ra-links">${have.map(k=>`<a href="${esc(S.links[k])}" target="_blank" rel="noopener">📄 ${L[k]}</a>`).join('')}</div>`:`<div class="ra-help" style="margin:0">Use the materials your instructor shared: ${keys.map(k=>L[k]).join(', ')}.</div>`}
-   <div class="ra-help" style="margin:8px 0 0">First look at the results: what do you see, what is your hypothesis, what is your evidence? Then answer the questions below in order.</div></div>`;
+   <div class="ra-help" style="margin:8px 0 0">${step2?'Answer the guided questions below, in order. Use the results pack.':'Look at the results: what do you see, what is your hypothesis, what is your evidence?'}</div></div>`;
 }
 
 /* team */
