@@ -1113,6 +1113,8 @@ async function syncApp(quiet){
   }catch(e){appInfo.err=e.message}
   updAppStat(); if($('appo').classList.contains('on')) renderApp();
 }
+async function newGame(){ if(!confirm('Erase EVERYTHING in Section '+SECTION+'? All teams\' answers, names and scores will be deleted. This cannot be undone.')) return;
+  try{ clearTimeout(pushT); await gs('boardReset',HOST.key,SECTION); localStorage.removeItem(KEY); alert('Section '+SECTION+' is clean. The board will reload.'); location.reload(); }catch(e){ alert('Could not erase: '+e.message+'\nDid you paste the new Code.gs and deploy a new version?'); } }
 async function setPhase(ph,locked){try{const j=await appCall({action:'phase',phase:ph,locked:locked?'1':'0'});appInfo.phase=j.phase;appInfo.locked=j.locked;appInfo.err='';}catch(e){appInfo.err=e.message} updAppStat(); renderApp();}
 function updAppStat(){const el=$('appstat'); if(!el) return; const c=appCfg(); if(!c.url){el.textContent='';return;}
   const ph=(PHASES.find(p=>p[0]===appInfo.phase)||[,'?'])[1];
@@ -1154,7 +1156,7 @@ function renderSet(){
   $('setContent').innerHTML=`<h1>Teams</h1><div class="setup">${st.teams.map((t,i)=>`<div><input type="text" value="${esc(t)}" onchange="st.teams[${i}]=this.value||'Team ${i+1}';save();render()"> ${st.teams.length>2?`<button class="tbtn" onclick="removeTeam(${i})">Remove</button>`:''}</div>`).join('')}
    ${st.teams.length<12?`<p><button class="hbtn" onclick="st.teams.push('Team '+(st.teams.length+1));save();renderSet();render()">+ Add team</button></p>`:''}</div>
    <h2>Game data</h2><p class="small">Everything is saved in this browser automatically, separately for each section (now: Section ${SECTION}; change it in 📲 Team app), so you can close and reopen the page.</p>
-   <p><button class="hbtn" onclick="exportCSV()">⬇ Export results (CSV)</button> <button class="hbtn" onclick="if(confirm('Erase all answers and scores?')){const t=st.teams;st={teams:t,cur:0,...JSON.parse(JSON.stringify(KEYS0))};save();toggleSet(false);render()}">Reset all answers (keep teams)</button></p>`;
+   <p><button class="hbtn" onclick="exportCSV()">⬇ Export results (CSV)</button> ${HOST?`<button class="hbtn" style="border-color:var(--red);color:var(--red)" onclick="newGame()">🗑 New game: erase everything in Section ${SECTION}</button><br><span class="small">Deletes every team's answers and names in this section from the Google Sheet, the scores and the saved board, and closes the team app. Use it after a test, before class.</span><br>`:''}<button class="hbtn" onclick="if(confirm('Erase all answers and scores?')){const t=st.teams;st={teams:t,cur:0,...JSON.parse(JSON.stringify(KEYS0))};save();toggleSet(false);render()}">Reset all answers (keep teams)</button></p>`;
 }
 function removeTeam(i){if(!confirm('Remove '+st.teams[i]+'? Their answers are removed too.'))return;
   st.teams.splice(i,1); const shift=o=>{const n={};Object.keys(o).forEach(k=>{const j=+k;if(j<i)n[j]=o[k];else if(j>i)n[j-1]=o[k]});return n};
