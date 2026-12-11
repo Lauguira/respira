@@ -568,7 +568,7 @@ const D = {
  "L": 95,
  "rate": 22,
  "cs_rate": 36,
- "budget": 350000,
+ "budget": 200000,
  "cost20": 890000.0,
  "cost200": 8900000.0,
  "arr_lost": 5.3,
@@ -715,7 +715,7 @@ S.push({id:'rules',type:'info',round:'How to win',render:()=>{
    ['🔥 Warm-up','One quick poll, then one single result: would you change the pay strategy?',pw],
    ['📊 Round 3','Dataset A, the pooled data: what you see, then decisions and open answers',p3],
    ['🔍 Round 4','Dataset B, the full data: what you see, then decisions and open answers',p4],
-   ['💶 Round 5','Your final plan within '+BUDK+', with a written justification','25'],
+   ['💶 Round 5','Your final plan within '+BUDK+', with a written justification','20'],
    ['🎤 Pitch','5 minutes to the top team (CEO, CFO, CCO each score 1–5)','15']],[],[2])}
   <ul class="big"><li>Discuss in your team. One laptop per team enters the answers in the <b>team app</b>; they save automatically.</li><li>Open answers are scored by the instructor (0–4). When the timer ends, the instructor locks and syncs the app, then reveals.</li><li>Ties: the team with the higher Round 5 plan score wins.</li></ul>`}});
 const THEORIES=[['A','Generational issue','CEO: "It\'s Gen Z. They job-hop."'],
@@ -889,7 +889,7 @@ const W = [-5,-4,5,5,1,4,4,3,3,2,-2,-1,-2,3,1,1];
 const WHY = ['Unaffordable, and pays stars and weak performers the same','Breaks the budget; level is not the problem','Fixes the measurement: the root cause','Pay for performance at zero cost','Small: the link matters more than the pot','Development drives most exits','Leaders are the lever: they run the reviews','Stops the bleeding among stars now','Protects the revenue at risk','Shortens the vacancy','Answers the CEO\'s theory, not the evidence','Bugs have a small effect','Nice, but not what drives exits','Budget to measure and learn','Some evidence for less experienced staff','Listening at scale, checked by a human'];
 const BUDGET=D.budget;
 function planCost(sel){return sel.reduce((s,i)=>s+D.menu[i].c,0)}
-function planScore(sel){ if(!sel||!sel.length) return 0; const c=planCost(sel); if(c>BUDGET) return 0; return Math.max(0,Math.min(25,sel.reduce((s,i)=>s+W[i],0)));}
+function planScore(sel){ if(!sel||!sel.length) return 0; const c=planCost(sel); if(c>BUDGET) return 0; return Math.max(0,Math.min(20,sel.reduce((s,i)=>s+W[i],0)));}
 
 /* ---------- state ---------- */
 const HOST=window.__HOST__||null;   /* set when this board is served by the team app (?board=KEY) */
@@ -1042,7 +1042,7 @@ function budgetSide(){
     return `<div class="teamrow"><div class="tn">${esc(t)}</div><div class="small">${sel.length} actions · ${fmtK(c)}${ch}</div><div class="pts" style="color:${c>BUDGET?'var(--red)':'inherit'}">${!first&&st.planRev?planScore(sel):''}</div></div>`}).join('');
   if(first) return `<div class="hint">Synced from the team app (or click menu rows to enter or correct). Not scored.</div>${rows}`;
   return `<button class="reveal ${st.planRev?'done':''}" onclick="st.planRev=!st.planRev;save();render()">${st.planRev?'↺ Hide scoring':'Reveal plan scores'}</button>
-   <div class="hint">Enter each final plan by clicking menu rows. Each action carries evidence points (shown on reveal); over budget = 0; maximum 25. "+2/−1 vs first" = actions added and dropped since the first plan.</div>${rows}`;
+   <div class="hint">Enter each final plan by clicking menu rows. Each action carries evidence points (shown on reveal); over budget = 0; maximum 20. "+2/−1 vs first" = actions added and dropped since the first plan.</div>${rows}`;
 }
 function toggleItem(i){const P=curPlans();const a=P[bTeam]=P[bTeam]||[];const k=a.indexOf(i);if(k>=0)a.splice(k,1);else a.push(i);save();render();}
 
