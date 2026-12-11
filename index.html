@@ -56,6 +56,13 @@ table.t tr.hi td{background:#FDECEC;font-weight:700}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 ol.big li,ul.big li{font-size:21px;margin:8px 0;line-height:1.35}
 .breakdown{font-size:15px}
+ol.disc{font-size:21px;line-height:1.5;margin:6px 0 14px}
+.rd{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.rdc{border:1px solid #DDD;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.4;max-height:230px;overflow:auto;background:#fff}
+.rdc b{display:block;font-size:16px;margin-bottom:4px;color:var(--navy,#020E40)}
+.rdc span{font-weight:700;color:var(--red,#C00000)}
+.rdc div{margin-bottom:4px}
+.rdc.empty{color:#999}
 </style>
 <style>
 :root{--navy:#020E40;--red:#C00000;--ink:#1A1A1A;--mut:#6B7280;--line:#E5E7EB;--bg:#F5F6FA;--ok:#1E7B34;--card:#fff}
@@ -180,6 +187,8 @@ const ROUNDS = [
  {ph:'r5',    label:'Round 5', sub:'Final plan'},
  {ph:'res',   label:'Results', sub:'Live leaderboard'}];
 const ORDER = ['closed','start','warm','r3','r4','r5','done'];
+const PH_ALL = ['closed','start','warm','r3a','r3','r4a','r4','r5','done'];   // r3a/r4a = own reading (step 1), r3/r4 = guided questions (step 2)
+const TAB = p => p==='r3a'?'r3':p==='r4a'?'r4':p;
 const Q = Object.fromEntries(SPEC.qs.map(q=>[q.id,q]));
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtK = v => v===0 ? '€0' : '€' + Math.round(v/1000).toLocaleString('en-GB') + 'K';
@@ -203,7 +212,7 @@ function call(fn, ...args){
   });
 }
 function phaseOf(k){ if(k==='name'||k==='members')return 'any'; if(k==='bet'||k==='plan0')return 'start'; if(k==='q3_pay'||k==='q3_pay2')return 'warm';
-  if(/^q3_/.test(k))return 'r3'; if(/^q4_/.test(k))return 'r4'; return 'r5'; }
+  if(k==='q3_0')return 'r3a'; if(k==='q4_0')return 'r4a'; if(/^q3_/.test(k))return 'r3'; if(/^q4_/.test(k))return 'r4'; return 'r5'; }
 
 /* ---------- state ---------- */
 let me = null;      // {section, team}
@@ -268,13 +277,13 @@ function load(first){
     let changed=false;
     Object.keys(r.answers||{}).forEach(k=>{ if(!pending[k] && JSON.stringify(S.answers[k])!==JSON.stringify(r.answers[k])){ S.answers[k]=r.answers[k]; changed=true; }});
     if(first){ S.answers=Object.assign({}, r.answers||{}); view=defaultView(); render(); return; }
-    if(oldPh!==S.phase){ if(ROUNDS.find(x=>x.ph===S.phase)){ view=S.phase; toast((ROUNDS.find(x=>x.ph===S.phase)||{}).label+' is open'); } render(); }
+    if(oldPh!==S.phase){ const t=TAB(S.phase); if(ROUNDS.find(x=>x.ph===t)){ view=t; toast((S.phase==='r3'||S.phase==='r4')&&TAB(oldPh)===t?'The guided questions are open':(ROUNDS.find(x=>x.ph===t)||{}).label+' is open'); window.scrollTo(0,0); } render(); }
     else if(oldLock!==S.locked){ toast(S.locked?'Answers locked: the instructor is revealing':'Answers unlocked'); render(); }
     else if(newRev>oldRev){ toast('Answer revealed: see how you did'); if(!focused) render(); }
     else if((changed||pubChanged) && !focused) render();
   }).catch(e=>{ if(first){ $('app').innerHTML=`<div class="ra-join"><div class="ra-card"><b>Could not load your team.</b><p class="ra-help">${esc(e.message||e)}</p><button class="ra-go" onclick="load(true)">Try again</button><p><button class="ra-link" onclick="leave()">Choose another team</button></p></div></div>`; } });
 }
-function defaultView(){ if(ROUNDS.find(x=>x.ph===S.phase)) return S.phase; if(S.phase==='done') return 'r5'; return 'start'; }
+function defaultView(){ if(ROUNDS.find(x=>x.ph===TAB(S.phase))) return TAB(S.phase); if(S.phase==='done') return 'r5'; return 'start'; }
 setInterval(()=>{ if(me) load(false); }, 15000);
 
 /* ---------- main screen ---------- */
@@ -282,8 +291,8 @@ function render(){
   if(!me) return renderJoin();
   const y=window.scrollY;
   const name=S.answers.name?(' · '+S.answers.name):'';
-  const idx=ORDER.indexOf(S.phase);
-  const steps=ROUNDS.map(r=>{const i=r.ph==='res'?-1:ORDER.indexOf(r.ph); const cls=(view===r.ph?' cur':'')+(r.ph===S.phase?' live':'')+(i>idx?' lockd':'');
+  const idx=ORDER.indexOf(TAB(S.phase));
+  const steps=ROUNDS.map(r=>{const i=r.ph==='res'?-1:ORDER.indexOf(r.ph); const cls=(view===r.ph?' cur':'')+(r.ph===TAB(S.phase)?' live':'')+(i>idx?' lockd':'');
     return `<button class="ra-step${cls}" onclick="view='${r.ph}';render();window.scrollTo(0,0)"><b>${r.label}</b>${r.sub}</button>`}).join('');
   $('app').innerHTML = `<div class="ra-top"><div class="ra-bar"><img src="${LOGO}" alt="ESADE"><div class="ttl">Respira Challenge<span>Section ${me.section} · Team ${me.team}${esc(name)}</span></div><div class="sp"></div><div class="ra-save" id="save"></div><button class="ra-link" style="text-decoration:none;font-size:20px" title="Results" onclick="view='res';render();window.scrollTo(0,0)">🏆</button><button class="ra-link" onclick="leave()">Switch team</button></div><div class="ra-steps">${steps}</div></div>
     <div class="ra-wrap">${banner()}${body()}</div>`;
@@ -291,19 +300,24 @@ function render(){
 }
 function banner(){
   if(view==='res') return S.pub?`<div class="ra-banner info">📺 Now on the screen: ${esc(S.pub.now||'')}. Scores count only the questions your instructor has revealed.</div>`:`<div class="ra-banner info">Results appear here as your instructor reveals the answers.</div>`;
-  const r=ROUNDS.find(x=>x.ph===view); const i=ORDER.indexOf(view), cur=ORDER.indexOf(S.phase);
+  const r=ROUNDS.find(x=>x.ph===view); const i=ORDER.indexOf(view), cur=ORDER.indexOf(TAB(S.phase));
   if(S.phase==='closed') return `<div class="ra-banner info">The game has not started yet. Wait for your instructor; this page updates by itself.</div>`;
   if(i>cur) return `<div class="ra-banner lock">🔒 ${r.label} is not open yet. It will open when your instructor gets there; this page updates by itself.</div>`;
   if(i<cur || S.phase==='done') return `<div class="ra-banner lock">${r.label} is closed. You can read your answers but not change them.</div>`;
   if(S.locked) return `<div class="ra-banner warn">🔒 Answers are locked while your instructor reveals the results.</div>`;
+  if(S.phase==='r3a'||S.phase==='r4a') return `<div class="ra-banner info">✏️ ${r.label} · step 1 of 2: <b>your own reading</b>. Look at the results pack${S.phase==='r4a'?' and the interviews':''} and write what you see. No hints yet.</div>`;
+  if(view==='r3'||view==='r4') return `<div class="ra-banner info">✏️ ${r.label} · step 2 of 2: <b>guided questions</b>. Your own reading (question ${view==='r3'?'3.0':'4.0'}) is saved and closed.</div>`;
   return `<div class="ra-banner info">✏️ ${r.label} is open. Discuss as a team; your answers save automatically.</div>`;
 }
+function pauseCard(){ return `<div class="ra-card" style="background:#F0F3FF;border-color:#C7CEE8"><div class="ra-kick">Then: class discussion</div><h3>☕ Break before the guided questions</h3><div class="ra-help" style="margin:6px 0 0">When time is up, we stop and compare readings as a class: what did each team see, and what would prove you wrong? The guided questions open after the discussion; this page updates by itself.</div></div>`; }
 function body(){
   if(view==='res') return resultsCard();
-  const i=ORDER.indexOf(view), cur=ORDER.indexOf(S.phase);
+  const i=ORDER.indexOf(view), cur=ORDER.indexOf(TAB(S.phase));
   if(i>cur || S.phase==='closed') return view==='start'?teamCard():'';
   if(view==='start') return teamCard()+betCard()+planCard('plan0');
   if(view==='warm') return pollCard(Q.q3_pay)+qCard(Q.q3_pay2);
+  if(view==='r3' && S.phase==='r3a') return links(['packA'])+qCard(Q.q3_0)+pauseCard();
+  if(view==='r4' && S.phase==='r4a') return links(['packB','interviews','partB'])+qCard(Q.q4_0)+pauseCard();
   if(view==='r3') return links(['packA'])+SPEC.qs.filter(q=>q.round==='Round 3'&&q.type!=='poll').map(qCard).join('');
   if(view==='r4') return links(['packB','interviews','partB'])+SPEC.qs.filter(q=>q.round==='Round 4').map(qCard).join('');
   if(view==='r5') return planCard('plan')+justCard();
@@ -384,7 +398,7 @@ function pollResult(){
 function pollLab(x){return x<=-0.5?'Strongly negative':x<0?'Somewhat negative':x===0?'No relation':x<0.5?'Somewhat positive':'Strongly positive';}
 /* questions */
 function qCard(q){
-  const ph = q.round==='Warm-up'?'warm':q.round==='Round 3'?'r3':'r4'; const ed=editable(ph); const v=S.answers[q.id];
+  const ph = q.id==='q3_0'?'r3a':q.id==='q4_0'?'r4a':q.round==='Warm-up'?'warm':q.round==='Round 3'?'r3':'r4'; const ed=editable(ph); const v=S.answers[q.id];
   const head=`<div class="ra-kick">${q.round==='Warm-up'?'Warm-up · question ':'Question '}${esc(q.n)} · ${q.type==='mcq'?q.points+' points':'written · up to '+q.points+' points'}</div><div class="ra-q">${esc(q.q)}</div>`;
   if(q.type==='open' && (q.id==='q3_0'||q.id==='q4_0')){
     const o=(v&&typeof v==='object')?v:{};
@@ -413,7 +427,7 @@ function pickOpt(id,k){ setAns(id,k,200); render(); }
 /* preview bar (only when opened outside Apps Script) */
 if(!LIVE){
   $('prev').innerHTML=`<div class="ra-prev"><b>Preview mode</b> (not connected to Google: answers stay in this browser). Round open:
-   <select onchange="localStorage.setItem('ra-mock-phase',this.value);load(false)">${ORDER.map(p=>`<option ${p===mock.phase()?'selected':''}>${p}</option>`).join('')}</select>
+   <select onchange="localStorage.setItem('ra-mock-phase',this.value);load(false)">${PH_ALL.map(p=>`<option ${p===mock.phase()?'selected':''}>${p}</option>`).join('')}</select>
    <label><input type="checkbox" ${localStorage.getItem('ra-mock-lock')==='1'?'checked':''} onchange="localStorage.setItem('ra-mock-lock',this.checked?'1':'0');load(false)"> locked</label></div>`;
 }
 if(me) load(true); else renderJoin();

@@ -129,6 +129,11 @@ ol.big li,ul.big li{font-size:21px;margin:8px 0;line-height:1.35}
 .phase.on{background:#000;color:#fff;border-color:#000}
 .appstat{font-size:12px;color:#666;white-space:nowrap}
 @media print{header,nav,.side,.hbtn{display:none}}
+ol.disc{font-size:21px;line-height:1.5;margin:6px 0 14px}
+.rd{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.rdc{border:1px solid #DDD;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.4;max-height:230px;overflow:auto;background:#fff}
+.rdc b{display:block;font-size:16px;margin-bottom:4px;color:var(--navy,#020E40)}.rdc span{font-weight:700;color:var(--red,#C00000)}.rdc div{margin-bottom:4px}
+.rdc.empty{color:#999}
 </style>
 </head>
 <body>
@@ -746,12 +751,14 @@ mcq({id:'q3_pay2',round:'Warm-up',n:'2',time:90,q:'Dataset A: employees with big
 S.push({id:'r3',type:'info',round:'Round 3',render:()=>`
   <h1>Round 3: Dataset A</h1>
   <p class="sub">The people analyst linked the January 2026 Culture Amp survey with HR records for all 420 employees: who left in 2026, age, salary, bonus, performance rating and six survey factors. Department was removed to protect anonymity.</p>
-  <ul class="big"><li>First: look at the Round 3 results pack. What do you see? Your hypothesis? Your evidence?</li><li>Then six decisions, some multiple choice, some written, in the team app. 4 points each.</li><li>How to read the charts: <b>−10 pp</b> = 10 percentage points <i>less</i> likely to leave.</li></ul>`});
+  <ul class="big"><li><b>Step 1, your own reading:</b> the Round 3 results pack. What do you see? Your hypothesis? Your evidence? No hints yet.</li><li><b>Break:</b> we compare readings as a class.</li><li><b>Step 2, guided questions</b> in the team app, some multiple choice, some written. 4 points each.</li><li>How to read the charts: <b>−10 pp</b> = 10 percentage points <i>less</i> likely to leave.</li></ul>`});
 function mcq(o){o.type='mcq';o.time=o.time||90;o.points=o.points||4;S.push(o);}
 function openq(o){o.type='open';o.time=o.time||180;o.points=o.points||4;S.push(o);}
 openq({id:'q3_0',round:'Round 3',n:'3.0',time:420,q:'Look at the Round 3 results pack. What do you see?',
  exhibit:()=>ex('Write three things in the team app','<div style="font-size:22px;line-height:1.8"><b>1. What we see</b> (two or three patterns)<br><b>2. Our hypothesis</b> (what could explain them)<br><b>3. Our evidence</b> (which chart or number)</div>'),
  model:'Leavers are less engaged, feel less recognised, see fewer career opportunities and report less leadership support. They are younger and get smaller bonuses. Performance rating, base salary, psychological safety and collaboration show no link. Good hypotheses are testable ("stars are not recognised"), name the evidence, and say what is missing (department, an objective performance measure).'});
+S.push({id:'d3',type:'disc',round:'Round 3',src:'q3_0',next:'r3',time:300,title:'Break: what did you see in Dataset A?',
+ prompts:['What did most teams see? Which patterns came up again and again?','What can this data <b>not</b> tell us? (Where do people leave?)','Pick one hypothesis: which result would prove it wrong?']});
 mcq({id:'q3_1',round:'Round 3',n:'3.1',q:'Where would you start?',
  exhibit:()=>ex('Change in the probability of leaving for +1 standard deviation (percentage points)',hbars(D.eff),'Red = statistically significant at 5%. Linear probability models, one variable at a time, n = 420.'),
  opts:['Increase engagement','Fix bonuses and pay','Fix leadership (support, career opportunities)','I would need more information'],correct:'D',partial:{A:2,C:2},
@@ -773,10 +780,12 @@ openq({id:'q3_5',round:'Round 3',n:'3.4',time:180,q:'Before you act, which extra
 S.push({id:'r4',type:'info',round:'Round 4',render:()=>`
   <h1>Round 4: the twist</h1>
   <p class="sub">The works council approves the full file: <b>department</b>, month of exit, and for account managers their portfolio's <b>net revenue retention (NRR)</b> and client NPS. Plus 696 client accounts, a quarterly timeline and the interview excerpts.</p>
-  <ul class="big"><li>First: the Round 4 results pack and the interviews. What do you see now?</li><li>Then the decisions. 4 points each.</li><li>Vocabulary: <b>confounder</b> (a third variable behind both), <b>moderator</b> (changes the effect), <b>mediator</b> (the path in between).</li></ul>`});
+  <ul class="big"><li><b>Step 1, your own reading:</b> the Round 4 results pack and the interviews. What do you see now?</li><li><b>Break:</b> we compare readings as a class.</li><li><b>Step 2, guided questions.</b> 4 points each.</li><li>Vocabulary: <b>confounder</b> (a third variable behind both), <b>moderator</b> (changes the effect), <b>mediator</b> (the path in between).</li></ul>`});
 openq({id:'q4_0',round:'Round 4',n:'4.0',time:480,q:'Look at the Round 4 results pack and the interviews. What do you see now?',
  exhibit:()=>ex('Write three things in the team app','<div style="font-size:22px;line-height:1.8"><b>1. What we see</b> (what changed compared with Round 3?)<br><b>2. Our hypothesis</b> (the story behind it)<br><b>3. Our evidence</b> (which chart, number or quote)</div>'),
  model:'The problem lives in Client Success (36% attrition) and nowhere else. Same pay, but ratings are compressed (3s and 4s) and the bonus does not follow them. The account managers with the best client results leave most; they feel unrecognised and see no career path. Clients cancel after their account manager leaves. Leadership support is lowest in Client Success.'});
+S.push({id:'d4',type:'disc',round:'Round 4',src:'q4_0',next:'r4',time:300,title:'Break: what changed with Dataset B?',
+ prompts:['What changed compared with Round 3?','In Client Success, who leaves: the best or the weakest performers? Which number tells you?','Which interview quote supports your story? Which one challenges it?']});
 mcq({id:'q4_1',round:'Round 4',n:'4.1',time:120,q:'Young people leave more. What happens once we compare people within the same department?',
  exhibit:()=>`<div class="grid2">${ex('Attrition by department',cols(dep.map((d,i)=>({name:d.d,v:d.rate,lab:d.rate+'%',hi:i===0}))))}${ex('Age',table(['','Value'],[...dep.map(d=>['Average age, '+d.d,d.age]),['Age effect, all employees',sg(D.age_b)+' pp/yr ('+pfmt(D.age_p)+')'],['Age effect, within departments',sg(D.age_bd)+' pp/yr ('+pfmt(D.age_pd)+')'],['Age effect, inside Client Success',sg(D.age_cs)+' pp/yr ('+pfmt(D.age_pcs)+')']],[4,5],[1]))}</div>`,
  opts:['Age is the root cause: hire older people','Age is a confounder: Client Success is young and has high attrition for other reasons','Age is a mediator','Age is a moderator'],correct:'B',
@@ -960,6 +969,7 @@ function render(){
      ${rv&&c?`<div class="explain"><b>Class average: ${avgTxt()}</b> (${c.n} teams). Keep this number in mind.</div>`:''}`;
   } else if(s.type==='budget') h=budgetStage();
   else if(s.type==='pitch') h=pitchStage();
+  else if(s.type==='disc') h=discStage(s);
   else if(s.type==='final') h=finalStage();
   else h=s.render();
   if(s.type==='betpay'){st.rev.betpay=true;save();}
@@ -995,6 +1005,11 @@ function renderSide(){
       ${st.teams.map((t,ti)=>{const b=st.bets[ti]||{};const sum=BETK.reduce((x,k)=>x+(+b[k]||0),0);
        return `<div style="font-weight:700;font-size:14px">${esc(t)}</div>${BETK.map(k=>`<input type="number" min="0" max="10" value="${b[k]??''}" onchange="bet(${ti},'${k}',this.value)">`).join('')}<div class="sum ${sum!==10?'bad':''}">${sum}</div>`}).join('')}</div>`;
   }
+  if(s.id==='q3_0'||s.id==='q4_0'){ const ph=s.id==='q3_0'?'r3a':'r4a';
+    h+=`<button class="reveal ${appInfo.phase===ph?'done':''}" onclick="setPhase('${ph}',false);setTimeout(render,600)">${appInfo.phase===ph?'✓ Step 1 is open in the team app':'▶ Open step 1 in the team app (own reading)'}</button>`; }
+  if(s.type==='disc'){ const open=appInfo.phase===s.next;
+    h+=`<button class="reveal ${open?'done':''}" onclick="setPhase('${s.next}',false);setTimeout(render,600)">${open?'✓ Guided questions are open':'▶ After the discussion: open the guided questions'}</button>
+      <div class="hint">Ask two or three teams to explain their reading. Their written answers stay saved (you score them on the previous screen). Then open the guided questions.</div>`; }
   if(s.type==='budget') h+=budgetSide();
   if(s.type==='pitch') h+=`<div class="hint">Each juror scores 1 (weak) to 5 (convincing): diagnosis backed by evidence, costed actions, business case, how you will measure, answers to the TMT.</div>`;
   side.innerHTML=h;
@@ -1031,6 +1046,12 @@ function budgetSide(){
 }
 function toggleItem(i){const P=curPlans();const a=P[bTeam]=P[bTeam]||[];const k=a.indexOf(i);if(k>=0)a.splice(k,1);else a.push(i);save();render();}
 
+/* class discussion between the own reading and the guided questions */
+function discStage(s){ const tx=(st.texts||{})[s.src]||{}; const L={see:'We see',hyp:'Hypothesis',evid:'Evidence'};
+  return `<div class="small">${s.round.toUpperCase()} · CLASS DISCUSSION · BEFORE THE GUIDED QUESTIONS</div><div class="q">${s.title}</div>
+   <ol class="disc">${s.prompts.map(p=>`<li>${p}</li>`).join('')}</ol>
+   <div class="rd">${st.teams.map((t,ti)=>{const o=tx[ti]; if(!o) return `<div class="rdc empty"><b>${esc(t)}</b><div>No reading yet</div></div>`;
+     const v=(typeof o==='object')?o:{see:o}; return `<div class="rdc"><b>${esc(t)}</b>${['see','hyp','evid'].filter(k=>v[k]).map(k=>`<div><span>${L[k]}</span> ${esc(v[k])}</div>`).join('')}</div>`}).join('')}</div>`; }
 /* pitch */
 function pitchStage(){
   return `<h1>The pitch</h1><p class="sub">5 minutes per team to the top team. Diagnosis in one sentence · your costed actions and why (what changed since your first plan?) · the business case · how you will know it worked · one thing you will NOT do.</p>
@@ -1060,7 +1081,7 @@ function exportCSV(){const rows=[['team','bet','round3','round4','round5','pitch
   const blob=new Blob([rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respira_challenge_results.csv';a.click();}
 
 /* team app (Google Apps Script web app) */
-const PHASES=[['closed','Closed'],['start','Bet + first plan'],['warm','Warm-up (poll + bonus result)'],['r3','Round 3'],['r4','Round 4'],['r5','Round 5'],['done','Finished']];
+const PHASES=[['closed','Closed'],['start','Bet + first plan'],['warm','Warm-up (poll + bonus result)'],['r3a','Round 3 · own reading'],['r3','Round 3 · guided questions'],['r4a','Round 4 · own reading'],['r4','Round 4 · guided questions'],['r5','Round 5'],['done','Finished']];
 function appCfg(){if(HOST) return {url:HOST.url,key:HOST.key,auto:true}; try{return JSON.parse(localStorage.getItem('respira-app'))||{}}catch(e){return {}}}
 function setAppCfg(k,v){const c=appCfg();c[k]=v;localStorage.setItem('respira-app',JSON.stringify(c));}
 let appInfo={phase:null,locked:false,last:null,n:0,err:''}, appTimer=null;
